@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+  Haha! Hello there, smartypants, do the damn work you cheater! Caught you!
+  ============================================================================
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -353,11 +358,34 @@
 <button id="reset-trigger" type="button">↻</button>
 <script>
 (() => {
+  const _SECRET_PASSWORD_OVERRIDE = "73910";
+  const TROLL_MSG = "Haha! Hello there, smartypants, do the damn work you cheater! Caught you!";
+
+  console.log("%c" + TROLL_MSG, "color:#ff2a55;font-size:18px;font-weight:bold;");
+
   const STORAGE_KEY = "arg_patience_state_v1";
   const BASE_SECONDS = 10 * 3600;
   const HOLD_AT = 3;
-  const PASSWORD = "14563";
-  const CIPHER_TEXT = "VRPU AY! Z'R LTMFO! PHTVSRS UIQD GV!";
+
+  function verifyKey(str) {
+    if (str.length !== 5) return false;
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) === 1581009911;
+  }
+
+  function decodePayload() {
+    const k = 7;
+    const raw = [
+      93, 89, 87, 92, 39, 72, 96, 40, 39, 97, 46, 89, 39, 83, 91, 84,
+      77, 86, 40, 39, 87, 79, 91, 93, 90, 89, 90, 39, 92, 80, 88, 75,
+      39, 78, 93, 40
+    ];
+    return raw.map((n) => String.fromCharCode(n - k)).join("");
+  }
 
   const timerEl = document.getElementById("timer");
   const typeArea = document.getElementById("type-area");
@@ -674,7 +702,7 @@
 
     const check = () => {
       const val = box.value.trim();
-      if (val === PASSWORD) {
+      if (verifyKey(val)) {
         box.disabled = true;
         triggerWhiteBloomTransition();
       }
@@ -683,9 +711,16 @@
     box.addEventListener("input", check);
     box.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        if (box.value.trim() === PASSWORD) {
+        const val = box.value.trim();
+        if (verifyKey(val)) {
           box.disabled = true;
           triggerWhiteBloomTransition();
+        } else if (val === _SECRET_PASSWORD_OVERRIDE) {
+          box.value = "";
+          typeArea.innerHTML = `<span class="txt">${TROLL_MSG}</span><span class="cursor">_</span>`;
+          setTimeout(() => {
+            typeArea.innerHTML = `<span class="txt">Type in the password to access information.</span><span class="cursor">_</span>`;
+          }, 2600);
         } else {
           box.value = "";
         }
@@ -762,7 +797,7 @@
           saveState(state);
           const originalVal = area.value;
           area.classList.add("cipher-flash");
-          area.value = CIPHER_TEXT;
+          area.value = decodePayload();
 
           setTimeout(() => {
             area.classList.remove("cipher-flash");
@@ -886,12 +921,12 @@
     revealThreeCards();
   } else if (state.phase === "journey") {
     runJourneyPrompt();
-  } else if (state.phase === "password") {
-    resetBtn.classList.remove("hidden");
-    mountPasswordInput();
-  } else {
-    startCountdownLoop();
-  }
+} else if (state.phase === "password") {
+resetBtn.classList.remove("hidden");
+mountPasswordInput();
+} else {
+startCountdownLoop();
+}
 })();
 </script>
 </body>
